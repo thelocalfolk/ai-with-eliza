@@ -782,13 +782,13 @@ footer a { text-decoration: none; }
       for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
     }
     const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
     const wave = ac.createGain(); wave.gain.value = .45;
     const lfo = ac.createOscillator(); lfo.frequency.value = .085;
     const depth = ac.createGain(); depth.gain.value = .35;
     lfo.connect(depth); depth.connect(wave.gain);
     const lfo2 = ac.createOscillator(); lfo2.frequency.value = .085;
-    const fdepth = ac.createGain(); fdepth.gain.value = 260;
+    const fdepth = ac.createGain(); fdepth.gain.value = 420;
     lfo2.connect(fdepth); fdepth.connect(lp.frequency);
     src.connect(lp); lp.connect(wave); wave.connect(master);
     src.start(); lfo.start(); lfo2.start();
@@ -796,7 +796,7 @@ footer a { text-decoration: none; }
   function chirp() {
     const now = ac.currentTime, notes = 2 + Math.floor(Math.random() * 4);
     const base = 2600 + Math.random() * 1800, pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
-    const out = ac.createGain(); out.gain.value = .05 + Math.random() * .05;
+    const out = ac.createGain(); out.gain.value = .12 + Math.random() * .08;
     if (pan) { pan.pan.value = Math.random() * 1.6 - .8; out.connect(pan); pan.connect(master); } else out.connect(master);
     for (let i = 0; i < notes; i++) {
       const s = now + i * (.09 + Math.random() * .05);
@@ -811,8 +811,26 @@ footer a { text-decoration: none; }
     birdTimer = setTimeout(chirp, 700 + Math.random() * 3200);
   }
   const heroBtn = document.getElementById('soundHero');
+  // iPhones mute web sound when the ring/silent switch is on, unless a media element is playing
+  let silentEl;
+  function silentWav() {
+    const n = 4000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function mediaSession(play) {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!silentEl) { silentEl = new Audio(silentWav()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); }
+      if (play) silentEl.play().catch(() => {}); else silentEl.pause();
+    } catch (e) {}
+  }
   async function toggleSound() {
     try {
+      mediaSession(!on);
       if (!ac) build();
       await ac.resume();
       on = !on;
