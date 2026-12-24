@@ -763,10 +763,10 @@ footer a { text-decoration: none; }
      A real form post, because Flodesk asks new signups to confirm they're
      not a robot on its own page. A background request skips that step and
      Flodesk quietly drops the signup (tested 24 Dec 2026). */
-  window.fdSubmit = email => {
+  window.fdSubmit = (email, formId = '6b2c7b73080f7f28540c3745') => {
     const post = document.createElement('form');
     post.method = 'POST';
-    post.action = 'https://form.flodesk.com/forms/6b2c7b73080f7f28540c3745/submit';
+    post.action = `https://form.flodesk.com/forms/${formId}/submit`;
     post.hidden = true;
     for (const [name, value] of [['email', email.trim()], ['confirm_email_address', '']]) {
       const i = document.createElement('input');
@@ -1143,6 +1143,13 @@ void main(){
     { q: 'How are you using AI right now?', o: [['not yet', 0], ['a chat here and there', 1], ['a few workflows running', 2]] },
     { q: 'What would you do with the time?', o: [['more life, less laptop', 'life'], ['grow the business', 'grow'], ['finally rest', 'rest']] }
   ];
+  /* each quiz result posts to its own Flodesk form, so Flodesk knows which assistant to send */
+  const FORM = {
+    inbox: '6b2c7eedad646225a129299d',
+    content: '6b2c7ed298fdd4847a0b239a',
+    admin: '6b2c7e319748f5b6aa8c5ac1',
+    ops: '6b2c7f1e9748f5b6aa8c5ac3'
+  };
   const HIRE = {
     inbox: ['The Inbox Assistant', 'It sorts what matters, drafts the replies in your voice and only flags the ones that truly need you.'],
     content: ['The Content Producer', 'It turns one idea into a week of posts, captions and a newsletter draft, so you show up without living on your phone.'],
@@ -1173,7 +1180,7 @@ void main(){
       const f = e.target, input = f.querySelector('input'), btn = f.querySelector('button');
       if (!input.value || !input.checkValidity()) { input.focus(); input.reportValidity?.(); return; }
       btn.disabled = true;
-      window.fdSubmit(input.value);
+      window.fdSubmit(input.value, FORM[a[0]]);
     };
     body.querySelector('.quiz-again').onclick = () => { a = []; step(0); };
   }
