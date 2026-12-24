@@ -385,15 +385,19 @@ footer a { text-decoration: none; }
 .hero.soft form.join button:hover { background: #2a2a2a; color: #fff; }
 .hero.soft .sky-pick { border-color: rgba(10,10,10,.14); }
 .hero .wait-note { margin: -8px 0 0; font-size: 13px; opacity: .75; }
-.trusted { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 18px; margin-top: 6px; }
-.trusted-label { font-family: var(--f-label); font-size: 13px; color: var(--ink-soft); }
-.trusted-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 22px; opacity: .8; }
-.trusted-logos li { display: flex; align-items: center; }
+.trusted { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 480px; margin: 6px auto 0; }
+.trusted-label { font-family: var(--f-label); font-size: 13px; color: var(--ink-soft); white-space: nowrap; flex: none; }
+.trusted-track { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.trusted-logos { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; width: max-content; opacity: .8; animation: trusted-scroll 22s linear infinite; }
+.trusted-track:hover .trusted-logos { animation-play-state: paused; }
+.trusted-logos li { display: flex; align-items: center; margin-right: 34px; flex: none; }
 .trusted-logos img { display: block; width: auto; }
-.tl-mlc { height: 15px; }
-.tl-gyp { height: 15px; }
-.tl-gm { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -.02em; color: #0a0a0a; line-height: 1; white-space: nowrap; }
-@media (max-width: 560px) { .trusted { flex-direction: column; gap: 10px; } .trusted-logos { gap: 16px; } .tl-mlc { height: 12px; } .tl-gyp { height: 11px; } .tl-gm { font-size: 14px; } }
+.tl-mlc { height: 12px; }
+.tl-gyp { height: 12px; }
+.tl-gm { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: -.02em; color: #0a0a0a; line-height: 1; white-space: nowrap; }
+@keyframes trusted-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .trusted-logos { animation: none; } }
+@media (max-width: 560px) { .trusted { gap: 10px; } .trusted-label { font-size: 12px; } .trusted-logos li { margin-right: 26px; } .tl-mlc { height: 10px; } .tl-gyp { height: 10px; } .tl-gm { font-size: 12px; } }
 .hero.soft .sky-pick button { color: var(--ink); }
 .hero.soft .sky-pick button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 /* ---------- added Dec 23: newsletter-first pieces ---------- */
@@ -494,11 +498,16 @@ footer a { text-decoration: none; }
       <p class="wait-note">Free. Comes with the Sunday letter. Unsubscribe any time.</p>
       <div class="trusted">
         <span class="trusted-label">Trusted by</span>
-        <ul class="trusted-logos">
-          <li><img src="img/trusted/my-lawn-co.png" alt="My Lawn Co." class="tl-mlc" width="332" height="37"></li>
-          <li><span class="tl-gm">Good Manners</span></li>
-          <li><img src="img/trusted/gypset-cargo.png" alt="Gypset Cargo" class="tl-gyp" width="596" height="60"></li>
-        </ul>
+        <div class="trusted-track">
+          <ul class="trusted-logos">
+            <li><img src="img/trusted/my-lawn-co.png" alt="My Lawn Co." class="tl-mlc" width="332" height="37"></li>
+            <li><span class="tl-gm">Good Manners</span></li>
+            <li><img src="img/trusted/gypset-cargo.png" alt="Gypset Cargo" class="tl-gyp" width="596" height="60"></li>
+            <li aria-hidden="true"><img src="img/trusted/my-lawn-co.png" alt="" class="tl-mlc" width="332" height="37"></li>
+            <li aria-hidden="true"><span class="tl-gm">Good Manners</span></li>
+            <li aria-hidden="true"><img src="img/trusted/gypset-cargo.png" alt="" class="tl-gyp" width="596" height="60"></li>
+          </ul>
+        </div>
       </div>
     </div>
     <button class="sound-on" id="soundHero" type="button" aria-pressed="false">[sound on]</button>
