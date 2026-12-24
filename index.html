@@ -759,32 +759,29 @@ footer a { text-decoration: none; }
   }
   document.querySelectorAll('#stars, .stars2').forEach(starfield);
 
-  /* ---------- forms (Flodesk: Free AI employee plan) ---------- */
-  window.fdSubmit = email => fetch('https://form.flodesk.com/forms/6b2c7b73080f7f28540c3745/submit', {
-    method: 'POST',
-    mode: 'no-cors',
-    body: new URLSearchParams({ email: email.trim(), confirm_email_address: '' })
-  });
-  function fdError(f) {
-    let msg = f.parentNode.querySelector('.join-error');
-    if (!msg) { msg = document.createElement('p'); msg.className = 'done join-error'; msg.setAttribute('role', 'alert'); f.after(msg); }
-    msg.textContent = "That didn't go through. Please try again.";
-  }
-  window.fdError = fdError;
-  document.querySelectorAll('form.join').forEach(f => f.addEventListener('submit', async e => {
+  /* ---------- forms (Flodesk: Free AI employee plan) ----------
+     A real form post, because Flodesk asks new signups to confirm they're
+     not a robot on its own page. A background request skips that step and
+     Flodesk quietly drops the signup (tested 24 Dec 2026). */
+  window.fdSubmit = email => {
+    const post = document.createElement('form');
+    post.method = 'POST';
+    post.action = 'https://form.flodesk.com/forms/6b2c7b73080f7f28540c3745/submit';
+    post.hidden = true;
+    for (const [name, value] of [['email', email.trim()], ['confirm_email_address', '']]) {
+      const i = document.createElement('input');
+      i.type = 'hidden'; i.name = name; i.value = value;
+      post.appendChild(i);
+    }
+    document.body.appendChild(post);
+    post.submit();
+  };
+  document.querySelectorAll('form.join').forEach(f => f.addEventListener('submit', e => {
     e.preventDefault();
     const input = f.querySelector('input[type="email"]');
-    const btn = f.querySelector('button');
     if (!input.value || !input.checkValidity()) { input.focus(); input.reportValidity?.(); return; }
-    btn.disabled = true;
-    try {
-      await fdSubmit(input.value);
-      const err = f.parentNode.querySelector('.join-error'); if (err) err.remove();
-      f.outerHTML = `<p class="done">${f.dataset.done}</p>`;
-    } catch {
-      btn.disabled = false;
-      fdError(f);
-    }
+    f.querySelector('button').disabled = true;
+    fdSubmit(input.value);
   }));
 
   /* ---------- birds + waves, synthesised ---------- */
@@ -1171,13 +1168,12 @@ void main(){
       <form class="quiz-form" novalidate><input type="email" required placeholder="your email" aria-label="Email address"><button>join the list →</button></form>
       <button type="button" class="quiz-again">take it again</button></div>`;
     restart();
-    body.querySelector('.quiz-form').onsubmit = async e => {
+    body.querySelector('.quiz-form').onsubmit = e => {
       e.preventDefault();
       const f = e.target, input = f.querySelector('input'), btn = f.querySelector('button');
       if (!input.value || !input.checkValidity()) { input.focus(); input.reportValidity?.(); return; }
       btn.disabled = true;
-      try { await window.fdSubmit(input.value); f.outerHTML = `<p><b>Thanks, you're on the list.</b></p>`; }
-      catch { btn.disabled = false; window.fdError(f); }
+      window.fdSubmit(input.value);
     };
     body.querySelector('.quiz-again').onclick = () => { a = []; step(0); };
   }
